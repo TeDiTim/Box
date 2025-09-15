@@ -42,20 +42,10 @@ class AuthService:
 
     def _device_login(self):
         try:
-            ts = int(time.time())
-            msg = f"{state['device_id']}|{ts}".encode()
-            proof = hmac.new(
-                bytes.fromhex(state["device_secret"]), msg, hashlib.sha256
-            ).hexdigest()
-
-            r = requests.post(
-                f"{SERVER}/api/v1/devices/discover",
-                json={
-                    "device_id": state["device_id"],
-                    "device_name": DEVICE_NAME,
-                    "timestamp": ts,
-                    "proof": proof,
-                },
+            r = self.s.post(
+                f"{self.base}/api/auth/device",
+                json={"device_id": self.dev_id, "device_secret": self.dev_secret},
+                timeout=3,
             )
             r.raise_for_status()
             self._apply(r.json())
