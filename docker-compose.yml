@@ -1,0 +1,61 @@
+services:
+  php:
+    container_name: boxserver-php
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./www:/var/www
+    working_dir: /var/www
+    networks:
+      - boxserver_net
+      
+  nginx:
+    container_name: boxserver-nginx
+    image: nginx:1.27-alpine
+    volumes:
+      - ./www:/var/www
+      - ./config/nginx:/etc/nginx/conf.d
+    ports:
+      - "8080:80"  
+    depends_on:
+      - php
+    networks: 
+      - boxserver_net
+
+  db:
+    image: postgres:16
+    container_name: boxserver-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: change_me_strong
+      TZ: Europe/Berlin
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres -h 127.0.0.1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks:
+      - boxserver_net
+    restart: unless-stopped
+    
+  adminer:
+    image: adminer:latest
+    container_name: boxserver-adminer
+    depends_on:
+      - db
+    networks:
+      - boxserver_net
+    restart: unless-stopped
+volumes:
+  db_data:
+
+
+networks:
+  boxserver_net:
+    name: boxserver_net
+    driver: bridge
+
+

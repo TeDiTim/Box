@@ -1,0 +1,11 @@
+server:
+  url: "http://localhost:8080"   # IP/Port deines Boxservers
+  token: "secret-demo-token"        # später: Login/Key
+volume: 70
+
+
+device:
+  id: "audiobox-001"
+  secret: "xtrlRliywin3Af2xZf7obcg2e5ondmhjUFaqVg-HUFA"
+auth:
+  refresh_margin_s: 60   # 1 min vor Ablauf refreshen

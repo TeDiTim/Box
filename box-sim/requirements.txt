@@ -1,0 +1,4 @@
+PyYAML
+gpiozero
+Pillow
+requests
